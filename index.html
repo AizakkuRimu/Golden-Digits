@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Digits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d4af37;--goldlt:#f8e38f;--golddk:#8f6f1c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(circle at 50% 0,#202020,#000 65%) #000;color:#fff;font-family:Jost,"Helvetica Neue",Arial,sans-serif}
+main{width:min(100%,440px);padding:20px 16px 28px;text-align:center}
+h1{margin:0;font:italic 600 clamp(30px,8vw,44px)/1.1 "Bodoni Moda",Didot,Georgia,serif;background:linear-gradient(100deg,var(--goldlt),var(--gold) 45%,var(--golddk) 70%,var(--goldlt));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:8px 0 14px;color:#bdbdbd;font-size:15px}
+svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:DSEG7;src:url(data:font/woff2;base64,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) format('woff2');font-weight:700}
+.dg{font:700 112px DSEG7,"Courier New",monospace;white-space:pre}
+.r1 .dg{fill:#000}.r2 .dg{fill:#fff}
+#frame{transition:filter .4s}
+.win #frame{filter:drop-shadow(0 0 10px rgba(212,175,55,.85))}
+#lever{cursor:grab;touch-action:none;outline:none}
+#lever:active{cursor:grabbing}
+#lever:focus-visible #knob{stroke:#fff}
+.busy #lever{opacity:.55;cursor:not-allowed}
+.hist{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:16px 0 12px}
+.chip{height:52px;padding:0;border:0;background:none;color:#fff;font:700 28px DSEG7,"Courier New",monospace;letter-spacing:.04em;cursor:pointer;transition:color .2s,text-shadow .2s}
+.chip:hover{color:var(--goldlt);text-shadow:0 0 12px rgba(212,175,55,.7)}
+.chip:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
+.chip.empty{color:rgba(255,255,255,.2);cursor:default;text-shadow:none}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:translateY(-16px) scale(.6);opacity:0}}
+.row{display:flex;gap:10px;justify-content:center}
+.btn{font:500 16px Jost,sans-serif;padding:12px 20px;border-radius:999px;border:2px solid var(--gold);background:none;color:#fff;cursor:pointer}
+.btn.primary{background:linear-gradient(120deg,var(--goldlt),var(--gold) 55%,var(--golddk));color:#000;border-color:transparent;font-weight:500}
+.btn:disabled{opacity:.35;cursor:default}
+#msg{min-height:1.5em;margin:12px 0 0;color:var(--gold);font-size:14px}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Golden Digits</h1>
+  <p class="sub" id="sub">Pull the lever down to spin the first digit.</p>
+
+  <svg id="m" viewBox="0 0 390 260" role="group" aria-label="Slot machine">
+    <defs>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f8e38f"/><stop offset=".35" stop-color="#d4af37"/>
+        <stop offset=".6" stop-color="#8f6f1c"/><stop offset="1" stop-color="#f1d36b"/>
+      </linearGradient>
+      <linearGradient id="sh1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".22" stop-opacity="0"/>
+        <stop offset=".78" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/>
+      </linearGradient>
+      <linearGradient id="sh2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset=".22" stop-opacity="0"/>
+        <stop offset=".78" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".9"/>
+      </linearGradient>
+      <radialGradient id="kn" cx=".35" cy=".3" r=".8">
+        <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/>
+      </radialGradient>
+      <clipPath id="c1"><rect x="60" y="60" width="90" height="140"/></clipPath>
+      <clipPath id="c2"><rect x="170" y="60" width="90" height="140"/></clipPath>
+      <filter id="b1" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur id="gb1" stdDeviation="0 0"/></filter>
+      <filter id="b2" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur id="gb2" stdDeviation="0 0"/></filter>
+    </defs>
+
+    <rect x="20" y="24" width="280" height="212" rx="22" fill="#000" stroke="url(#gold)" stroke-width="2.5"/>
+    <g id="frame"><rect x="44" y="44" width="232" height="172" rx="14" fill="url(#gold)"/></g>
+    <rect x="60" y="60" width="90" height="140" fill="#fff"/>
+    <rect x="170" y="60" width="90" height="140" fill="#000"/>
+    <g clip-path="url(#c1)"><g id="r1" class="r1" filter="url(#b1)"></g></g>
+    <g clip-path="url(#c2)"><g id="r2" class="r2" filter="url(#b2)"></g></g>
+    <rect x="60" y="60" width="90" height="140" fill="url(#sh1)"/>
+    <rect x="170" y="60" width="90" height="140" fill="url(#sh2)"/>
+    <rect x="60" y="60" width="90" height="140" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="3"/>
+    <rect x="170" y="60" width="90" height="140" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="3"/>
+
+    <path d="M346 61 A80 80 0 0 1 346 199" fill="none" stroke="#fff" stroke-opacity=".25" stroke-dasharray="3 7" stroke-linecap="round" stroke-width="3"/>
+    <rect x="298" y="108" width="18" height="44" rx="7" fill="url(#gold)"/>
+    <g id="lever" role="button" tabindex="0" aria-label="Lever. Swipe down or press Enter to spin">
+      <rect x="314" y="20" width="76" height="220" fill="transparent"/>
+      <line id="rod" x1="306" y1="130" x2="346" y2="61" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="306" cy="130" r="10" fill="#000" stroke="url(#gold)" stroke-width="3"/>
+      <circle id="knob" cx="346" cy="61" r="20" fill="url(#kn)" stroke="url(#gold)" stroke-width="5"/>
+    </g>
+  </svg>
+
+  <div class="hist" id="hist" aria-label="Drawn numbers"></div>
+  <div class="row">
+    <button class="btn primary" id="copyAll" disabled>Copy all</button>
+    <button class="btn" id="clear" disabled>Clear</button>
+    <button class="btn" id="snd" aria-pressed="true">Sound on</button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const svg = $('m'), NS = 'http://www.w3.org/2000/svg';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* sound: all effects are synthesised with the Web Audio API (no audio files) */
+let ac = null, soundOn = true, lastSeg = null, noiseBuf = null;
+function audio() {
+  if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
+  if (ac && ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(type, f0, f1, dur, vol, delay = 0) {
+  if (!ac || !soundOn) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, fq, vol, delay = 0, q = 1, fqEnd) {
+  if (!ac || !soundOn) return;
+  if (!noiseBuf) {
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t = ac.currentTime + delay, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(fq, t);
+  if (fqEnd) f.frequency.exponentialRampToValueAtTime(fqEnd, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.02, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(f).connect(g).connect(ac.destination); src.start(t); src.stop(t + dur + .02);
+}
+const sfx = {
+  ratchet() { tone('square', 950, 600, .02, .03); },
+  clunk()   { tone('sine', 170, 45, .2, .55); noise(.07, 700, .35); },
+  whoosh()  { noise(.7, 500, .2, 0, .8, 2600); },
+  tick(v)   { const vol = .03 + Math.min(.05, v * .002); tone('square', 1300 + Math.random() * 200, 700, .022, vol); noise(.018, 3500, vol * 1.6); },
+  thunk()   { tone('sine', 130, 50, .16, .5); noise(.04, 1800, .2); },
+  chime()   { [784, 988, 1319].forEach((f, i) => { tone('sine', f, 0, .8, .18, i * .11); tone('triangle', f * 2, 0, .5, .05, i * .11); }); }
+};
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+
+/* drum reels, using the DSEG7 seven-segment font (embedded above) */
+const TH = 55 * Math.PI / 180, DR = 146, FS = 112, CY = 130;
+const reels = [0, 1].map(i => ({
+  n: i ? 10 : 5, el: $('r' + (i + 1)), blur: $('gb' + (i + 1)), pos: 0, rows: [],
+  D: RM ? 700 : (i ? 3300 : 2300), loops: RM ? 1 : (i ? 2 : 3), x: i ? 215 : 105
+}));
+reels.forEach(r => {
+  for (let k = 0; k < 4; k++) {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('class', 'dg'); t.setAttribute('y', FS / 2);
+    r.el.append(t); r.rows.push({ t, digit: -1 });
+  }
+  render(r, 0);
+});
+function render(r, p) {
+  const b = Math.floor(p), f = p - b;
+  for (let k = -1; k <= 2; k++) {
+    const row = r.rows[k + 1], d = (((b + k) % r.n) + r.n) % r.n;
+    if (row.digit !== d) {
+      row.digit = d; row.t.textContent = d;
+      row.t.setAttribute('x', -(d === 1 ? 655 : 408) * FS / 1000);
+    }
+    const a = (f - k) * TH, vis = Math.abs(a) < 1.5;
+    row.t.setAttribute('visibility', vis ? 'visible' : 'hidden');
+    if (vis) row.t.setAttribute('transform', `translate(${r.x} ${CY + DR * Math.sin(a)}) scale(1 ${Math.cos(a)})`);
+  }
+}
+const smooth = x => { x = Math.min(1, x); return x * x * (3 - 2 * x); };
+function spin(r, target, delay) {
+  return new Promise(done => {
+    const s = r.pos, cur = s % r.n, OV = .16, SET = 380;
+    const dist = ((target - cur) + r.n) % r.n + r.n * r.loops;
+    const t0 = performance.now() + delay;
+    let prev = s, pt = t0, lastCell = Math.floor(s), lastT = 0;
+    (function f(now) {
+      const el = now - t0;
+      if (el < 0) { requestAnimationFrame(f); return; }
+      let p;
+      if (el < r.D) { const t = el / r.D; p = s + (dist + OV) * (1 - Math.pow(1 - t, 4)) * smooth(t / .08); }
+      else { const u = Math.min(1, (el - r.D) / SET); p = s + dist + OV * Math.pow(1 - u, 3); }
+      const v = Math.abs(p - prev) / Math.max(1, now - pt) * 1000;
+      r.blur.setAttribute('stdDeviation', '0 ' + Math.min(9, v * .1).toFixed(2));
+      if (Math.floor(p) !== lastCell) {
+        lastCell = Math.floor(p);
+        if (now - lastT > 30) { lastT = now; sfx.tick(v); }
+      }
+      prev = p; pt = now; render(r, p);
+      if (el >= r.D + 380) {
+        r.pos = (s + dist) % r.n; render(r, r.pos);
+        r.blur.setAttribute('stdDeviation', '0 0'); sfx.thunk(); done();
+      } else requestAnimationFrame(f);
+    })(t0);
+  });
+}
+
+/* history + copy */
+let hist = [];
+const slots = $('hist'), msg = $('msg');
+let msgTimer;
+const say = t => { msg.textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(() => msg.textContent = '', 2200); };
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
+  say('Copied ' + text);
+}
+function renderHist(popVal) {
+  const sorted = [...hist].sort();
+  const popIdx = popVal ? sorted.lastIndexOf(popVal) : -1;
+  slots.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const n = sorted[i];
+    if (n) {
+      const b = document.createElement('button');
+      b.className = 'chip' + (i === popIdx ? ' pop' : '');
+      b.setAttribute('aria-label', 'Copy ' + n);
+      b.textContent = n;
+      b.onclick = () => copy(n);
+      slots.append(b);
+    } else {
+      const d = document.createElement('div'); d.className = 'chip empty'; d.textContent = '--'; d.style.lineHeight = '52px'; slots.append(d);
+    }
+  }
+  $('copyAll').disabled = $('clear').disabled = !hist.length;
+}
+$('copyAll').onclick = () => copy([...hist].sort().join(', '));
+$('clear').onclick = () => { hist = []; renderHist(); };
+renderHist();
+$('snd').onclick = e => {
+  soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn);
+  e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off';
+  if (soundOn) { audio(); sfx.ratchet(); }
+};
+
+/* pulling */
+let busy = false, step = 0;
+const sub = $('sub');
+async function pull() {
+  if (busy) return;
+  busy = true; svg.classList.add('busy', 'spinning'); svg.classList.remove('win');
+  sfx.whoosh();
+  if (step === 0) {
+    sub.textContent = 'Spinning the first digit…';
+    await spin(reels[0], rnd(5), 0);
+    step = 1;
+    svg.classList.remove('busy', 'spinning');
+    sub.textContent = 'Pull again to spin the second digit.';
+  } else {
+    sub.textContent = 'Spinning the second digit…';
+    await spin(reels[1], rnd(10), 0);
+    step = 0;
+    svg.classList.remove('busy', 'spinning'); svg.classList.add('win');
+    const num = '' + reels[0].pos + reels[1].pos;
+    hist.push(num);
+    if (hist.length > 6) hist.shift();
+    renderHist(num);
+    setTimeout(() => sfx.chime(), 250);
+    sub.textContent = 'Pull the lever to start a new number.';
+  }
+  busy = false;
+}
+
+/* lever */
+const lever = $('lever'), rod = $('rod'), knob = $('knob');
+let angle = -60;
+function setAngle(a) {
+  angle = Math.max(-60, Math.min(60, a));
+  const r = angle * Math.PI / 180, x = 306 + 80 * Math.cos(r), y = 130 + 80 * Math.sin(r);
+  const sg = Math.floor(angle / 12);
+  if (sg !== lastSeg) { if (lastSeg !== null) sfx.ratchet(); lastSeg = sg; }
+  rod.setAttribute('x2', x); rod.setAttribute('y2', y); knob.setAttribute('cx', x); knob.setAttribute('cy', y);
+}
+setAngle(-60);
+const easeOutBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+function tween(a, b, ms, e) {
+  return new Promise(res => {
+    const s = performance.now();
+    (function f(n) { const t = Math.min(1, (n - s) / ms); setAngle(a + (b - a) * e(t)); t < 1 ? requestAnimationFrame(f) : res(); })(s);
+  });
+}
+const springBack = () => tween(angle, -60, 600, easeOutBack);
+async function autoPull() {
+  if (busy) return;
+  await tween(angle, 60, 280, t => t * t);
+  pull(); await springBack();
+}
+const toSvg = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+let grab = null;
+lever.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+lever.addEventListener('pointerdown', e => {
+  if (busy) return;
+  e.preventDefault(); audio(); sfx.clunk(); lever.setPointerCapture(e.pointerId);
+  grab = { fired: false, t: performance.now(), maxA: -60 };
+});
+lever.addEventListener('pointermove', e => {
+  if (!grab) return;
+  const p = toSvg(e);
+  const a = Math.atan2(p.y - 130, Math.max(p.x - 306, 24)) * 180 / Math.PI;
+  setAngle(a); grab.maxA = Math.max(grab.maxA, angle);
+  if (angle >= 54 && !grab.fired) { grab.fired = true; pull(); }
+});
+const release = async () => {
+  if (!grab) return;
+  const g = grab; grab = null;
+  if (!g.fired && g.maxA < -45 && performance.now() - g.t < 400) { autoPull(); return; }
+  if (!g.fired && angle > 36) pull();
+  springBack();
+};
+lever.addEventListener('pointerup', release);
+lever.addEventListener('pointercancel', release);
+lever.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); audio(); sfx.clunk(); autoPull(); } });
+</script>
+</body>
+</html>

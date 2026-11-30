@@ -16,6 +16,17 @@ main{width:min(100%,440px);padding:20px 16px 28px;text-align:center}
 .tabs a{padding:8px 18px;border:2px solid rgba(212,175,55,.45);border-radius:999px;color:#ddd;text-decoration:none;font-size:15px}
 .tabs a[aria-current]{background:linear-gradient(120deg,var(--goldlt),var(--gold) 55%,var(--golddk));border-color:transparent;color:#000;font-weight:500}
 .tabs a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@keyframes shake{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+.chip{transition:transform .25s,opacity .25s,color .2s,background .2s}
+.chip.fight{animation:shake .12s linear infinite;color:var(--goldlt);text-shadow:0 0 14px rgba(212,175,55,.9)}
+.chip.roll{color:var(--goldlt)}
+.chip.champ{color:var(--goldlt);text-shadow:0 0 16px rgba(212,175,55,.95);transform:scale(1.2)}
+.chip.lose{opacity:.35}
+.hist.dark .chip:not(.spot){opacity:.22}
+.chip.spot{background:linear-gradient(120deg,var(--goldlt),var(--gold) 55%,var(--golddk));color:#000;border-radius:10px;box-shadow:0 0 22px rgba(212,175,55,.85);text-shadow:none}
+#fx{min-height:3em;margin:10px 0 0;color:var(--goldlt);font-size:16px;line-height:1.4}
+#fx.go{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.rules{margin:14px 0 0;color:#8f8f8f;font-size:13px;line-height:1.5}
 #dup{margin:12px 0 0;text-align:left;font-size:15px;line-height:1.5}
 #dup p{margin:6px 0;padding:10px 14px;border-radius:10px;border:2px solid rgba(212,175,55,.5)}
 #dup .bad{border-color:#fff;background:rgba(255,255,255,.08)}
@@ -98,6 +109,7 @@ svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:no
     </g>
   </svg>
 
+  <p id="fx" aria-live="polite"></p>
   <div class="hist" id="hist" aria-label="Drawn numbers"></div>
   <div class="row">
     <button class="btn primary" id="copyAll" disabled>Copy all</button>
@@ -107,6 +119,7 @@ svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:no
   </div>
   <p id="msg" aria-live="polite"></p>
   <div id="dup" aria-live="polite"></div>
+  <p class="rules">Same number twice? Both copies fight: each rerolls one digit and the higher number wins.<br>If your 6 match a past draw, a spotlight picks a number to reroll until the set is new.</p>
 </main>
 
 <script>
@@ -146,6 +159,7 @@ const sfx = {
   whoosh()  { noise(.7, 500, .2, 0, .8, 2600); },
   tick(v)   { const vol = .03 + Math.min(.05, v * .002); tone('square', 1300 + Math.random() * 200, 700, .022, vol); noise(.018, 3500, vol * 1.6); },
   thunk()   { tone('sine', 130, 50, .16, .5); noise(.04, 1800, .2); },
+  fight()   { tone('sawtooth', 90, 55, .4, .22); noise(.35, 400, .3); tone('square', 220, 110, .1, .1, .18); },
   chime()   { [784, 988, 1319].forEach((f, i) => { tone('sine', f, 0, .8, .18, i * .11); tone('triangle', f * 2, 0, .5, .05, i * .11); }); }
 };
 const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
@@ -217,15 +231,15 @@ async function copy(text) {
 }
 function renderHist(popVal) {
   const sorted = [...hist].sort();
-  const popIdx = popVal ? sorted.lastIndexOf(popVal) : -1;
+  const pops = [].concat(popVal || []);
   slots.innerHTML = '';
   for (let i = 0; i < 6; i++) {
     const n = sorted[i];
     if (n) {
       const b = document.createElement('button');
-      b.className = 'chip' + (i === popIdx ? ' pop' : '');
+      b.className = 'chip' + (pops.includes(n) ? ' pop' : '');
       b.setAttribute('aria-label', 'Copy ' + n);
-      b.textContent = n;
+      b.innerHTML = `<span>${n[0]}</span><span>${n[1]}</span>`;
       b.onclick = () => copy(n);
       slots.append(b);
     } else {
@@ -237,11 +251,11 @@ function renderHist(popVal) {
   $('dup').innerHTML = '';
 }
 $('copyAll').onclick = () => copy([...hist].sort().join(', '));
-$('clear').onclick = () => { hist = []; renderHist(); };
+$('clear').onclick = () => { if (busy) return; hist = []; renderHist(); };
 renderHist();
 
 /* duplicate check: compares the 6 chosen numbers with every draw in the TOTO csv (same folder) */
-let past = null;
+let past = null, pastKeys = null;
 const CSV_NAMES = ['ToTo.csv', 'Toto.csv', 'TOTO.csv', 'toto.csv'];
 async function fetchCsv() {
   for (const name of CSV_NAMES) {
@@ -259,6 +273,7 @@ async function loadPast() {
 }
 const fmt = a => a.map(n => String(n).padStart(2, '0')).join(' ');
 $('check').onclick = async () => {
+  if (busy) return;
   const box = $('dup'), pick = [...hist].sort().map(Number);
   if (pick.length !== 6) { box.innerHTML = '<p>Draw 6 numbers first.</p>'; return; }
   box.innerHTML = '<p>Checking past draws…</p>';
@@ -290,32 +305,123 @@ $('snd').onclick = e => {
 };
 
 /* pulling */
-let busy = false, step = 0;
-const sub = $('sub');
+let busy = false, step = 0, plan = null;
+const sub = $('sub'), fx = $('fx');
+const pick = arr => arr[rnd(arr.length)];
+const nap = ms => new Promise(res => setTimeout(res, RM ? ms * .3 : ms));
+function flash(text) {
+  fx.textContent = text; fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go');
+}
+
+/* helpers for the duplicate fights and the spotlight */
+const chipEls = () => [...slots.querySelectorAll('.chip:not(.empty)')];           /* on screen, sorted */
+const sortedPos = val => [...hist].sort().map((v, i) => v === val ? i : -1).filter(i => i >= 0);
+function findDup() { const seen = new Set(); for (const v of hist) { if (seen.has(v)) return v; seen.add(v); } return null; }
+function rerollDigit(num) {                      /* new value for one random digit; never 00, always a change */
+  const pos = rnd(2), t = +num[0], u = +num[1], ok = [];
+  for (let d = 0; d < (pos ? 10 : 5); d++) {
+    if (d === (pos ? u : t)) continue;
+    if ((pos ? t : d) * 10 + (pos ? d : u) === 0) continue;
+    ok.push(d);
+  }
+  const d = pick(ok);
+  return { pos, digit: String(d), next: pos ? '' + t + d : '' + d + u };
+}
+async function scramble(chip, pos, digit) {      /* flicker one digit like a reel, then land on it */
+  const span = chip.children[pos], max = pos ? 10 : 5;
+  chip.classList.add('roll');
+  for (let i = 0; i < 14; i++) {
+    span.textContent = rnd(max);
+    if (i % 2 === 0) sfx.tick(10);
+    await nap(60 + i * 8);
+  }
+  span.textContent = digit; sfx.thunk();
+  chip.classList.remove('roll');
+}
+async function fight(val) {
+  const at = sortedPos(val), chips = chipEls(), A = chips[at[0]], B = chips[at[1]];
+  flash(`Two ${val}s! They fight: each rerolls one digit.`); sfx.fight();
+  A.classList.add('fight'); B.classList.add('fight');
+  await nap(900);
+  const ra = rerollDigit(val), rb = rerollDigit(val);
+  await Promise.all([scramble(A, ra.pos, ra.digit), nap(350).then(() => scramble(B, rb.pos, rb.digit))]);
+  A.classList.remove('fight'); B.classList.remove('fight');
+  hist[hist.indexOf(val)] = ra.next; hist[hist.indexOf(val)] = rb.next;
+  const na = +ra.next, nb = +rb.next;
+  if (na === nb) { flash(`Tie at ${ra.next}! Fighting again.`); }
+  else {
+    const [win, lose] = na > nb ? [A, B] : [B, A];
+    win.classList.add('champ'); lose.classList.add('lose'); sfx.chime();
+    flash(`${na > nb ? ra.next : rb.next} beats ${na > nb ? rb.next : ra.next}!`);
+  }
+  await nap(1200);
+  renderHist([ra.next, rb.next]);
+  await nap(500);
+}
+async function spotlight(info) {
+  flash(`This set matches Draw ${info.draw} (${info.date}). Spotlight picks a number…`);
+  slots.classList.add('dark'); sfx.whoosh();
+  const chips = chipEls(), n = chips.length, target = rnd(n), steps = 2 * n + target;
+  for (let s = 0; s <= steps; s++) {
+    chips.forEach(c => c.classList.remove('spot')); chips[s % n].classList.add('spot'); sfx.ratchet();
+    await nap(55 + s * s * .9);
+  }
+  const chip = chips[target], val = [...hist].sort()[target];
+  sfx.chime(); flash(`Spotlight picked ${val}. One digit gets rerolled.`);
+  await nap(900);
+  const rr = rerollDigit(val);
+  await scramble(chip, rr.pos, rr.digit);
+  hist[hist.indexOf(val)] = rr.next;
+  await nap(700);
+  slots.classList.remove('dark'); renderHist(rr.next);
+  await nap(500);
+}
+async function settle() {                        /* repeat until all 6 are different and the set is new */
+  let changed = false;
+  for (let guard = 0; guard < 200; guard++) {
+    const dup = findDup();
+    if (dup) { changed = true; await fight(dup); continue; }
+    if (hist.length === 6 && pastKeys) {
+      const info = pastKeys.get(fmt([...hist].map(Number).sort((a, b) => a - b)));
+      if (info) { changed = true; await spotlight(info); continue; }
+    }
+    break;
+  }
+  return changed;
+}
+
+async function finish(N) {
+  svg.classList.remove('spinning'); svg.classList.add('win');
+  const num = String(N).padStart(2, '0');
+  hist.push(num); if (hist.length > 6) hist.shift();
+  plan = null; step = 0;
+  renderHist(num); setTimeout(() => sfx.chime(), 250);
+  sub.textContent = 'Checking the set…';
+  await nap(700);
+  const changed = await settle();
+  svg.classList.remove('busy');
+  if (changed) flash('All set. The numbers are different and the set is new.'); else fx.textContent = '';
+  sub.textContent = 'Pull the lever to start a new number.';
+}
 async function pull() {
   if (busy) return;
   busy = true; svg.classList.add('busy', 'spinning'); svg.classList.remove('win');
-  sfx.whoosh();
+  sfx.whoosh(); fx.textContent = '';
   if (step === 0) {
+    plan = 1 + rnd(49);                           /* 01 to 49, every number equally likely, never 00 */
     sub.textContent = 'Spinning the first digit…';
-    await spin(reels[0], rnd(5), 0);
+    await spin(reels[0], Math.floor(plan / 10), 0);
     step = 1;
     svg.classList.remove('busy', 'spinning');
     sub.textContent = 'Pull again to spin the second digit.';
   } else {
     sub.textContent = 'Spinning the second digit…';
-    await spin(reels[1], rnd(10), 0);
-    step = 0;
-    svg.classList.remove('busy', 'spinning'); svg.classList.add('win');
-    const num = '' + reels[0].pos + reels[1].pos;
-    hist.push(num);
-    if (hist.length > 6) hist.shift();
-    renderHist(num);
-    setTimeout(() => sfx.chime(), 250);
-    sub.textContent = 'Pull the lever to start a new number.';
+    await spin(reels[1], plan % 10, 0);
+    await finish(plan);
   }
   busy = false;
 }
+loadPast().then(d => { pastKeys = new Map(d.map(x => [fmt([...x.nums].sort((a, b) => a - b)), x])); }).catch(() => {});
 
 /* lever */
 const lever = $('lever'), rod = $('rod'), knob = $('knob');

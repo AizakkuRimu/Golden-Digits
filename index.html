@@ -12,6 +12,15 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(circle at 50% 0,#202020,#000 65%) #000;color:#fff;font-family:Jost,"Helvetica Neue",Arial,sans-serif}
 main{width:min(100%,440px);padding:20px 16px 28px;text-align:center}
+.tabs{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+.tabs a{padding:8px 18px;border:2px solid rgba(212,175,55,.45);border-radius:999px;color:#ddd;text-decoration:none;font-size:15px}
+.tabs a[aria-current]{background:linear-gradient(120deg,var(--goldlt),var(--gold) 55%,var(--golddk));border-color:transparent;color:#000;font-weight:500}
+.tabs a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#dup{margin:12px 0 0;text-align:left;font-size:15px;line-height:1.5}
+#dup p{margin:6px 0;padding:10px 14px;border-radius:10px;border:2px solid rgba(212,175,55,.5)}
+#dup .bad{border-color:#fff;background:rgba(255,255,255,.08)}
+#dup .ok{border-color:var(--gold)}
+#dup b{font-family:DSEG7,"Courier New",monospace;letter-spacing:.04em}
 h1{margin:0;font:italic 600 clamp(30px,8vw,44px)/1.1 "Bodoni Moda",Didot,Georgia,serif;background:linear-gradient(100deg,var(--goldlt),var(--gold) 45%,var(--golddk) 70%,var(--goldlt));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{margin:8px 0 14px;color:#bdbdbd;font-size:15px}
 svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -31,7 +40,7 @@ svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:no
 .chip.empty{color:rgba(255,255,255,.2);cursor:default;text-shadow:none}
 .pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:translateY(-16px) scale(.6);opacity:0}}
-.row{display:flex;gap:10px;justify-content:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .btn{font:500 16px Jost,sans-serif;padding:12px 20px;border-radius:999px;border:2px solid var(--gold);background:none;color:#fff;cursor:pointer}
 .btn.primary{background:linear-gradient(120deg,var(--goldlt),var(--gold) 55%,var(--golddk));color:#000;border-color:transparent;font-weight:500}
 .btn:disabled{opacity:.35;cursor:default}
@@ -41,6 +50,7 @@ svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:no
 </head>
 <body>
 <main>
+  <nav class="tabs" aria-label="Pages"><a href="index.html" aria-current="page">Golden Digits</a><a href="history.html">Draw History</a></nav>
   <h1>Golden Digits</h1>
   <p class="sub" id="sub">Pull the lever down to spin the first digit.</p>
 
@@ -91,10 +101,12 @@ svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:no
   <div class="hist" id="hist" aria-label="Drawn numbers"></div>
   <div class="row">
     <button class="btn primary" id="copyAll" disabled>Copy all</button>
+    <button class="btn" id="check" disabled>Check duplicates</button>
     <button class="btn" id="clear" disabled>Clear</button>
     <button class="btn" id="snd" aria-pressed="true">Sound on</button>
   </div>
   <p id="msg" aria-live="polite"></p>
+  <div id="dup" aria-live="polite"></div>
 </main>
 
 <script>
@@ -221,10 +233,56 @@ function renderHist(popVal) {
     }
   }
   $('copyAll').disabled = $('clear').disabled = !hist.length;
+  $('check').disabled = hist.length !== 6;
+  $('dup').innerHTML = '';
 }
 $('copyAll').onclick = () => copy([...hist].sort().join(', '));
 $('clear').onclick = () => { hist = []; renderHist(); };
 renderHist();
+
+/* duplicate check: compares the 6 chosen numbers with every draw in the TOTO csv (same folder) */
+let past = null;
+const CSV_NAMES = ['ToTo.csv', 'Toto.csv', 'TOTO.csv', 'toto.csv'];
+async function fetchCsv() {
+  for (const name of CSV_NAMES) {
+    try { const res = await fetch(name); if (res.ok) return await res.text(); } catch {}
+  }
+  throw new Error('csv not found');
+}
+async function loadPast() {
+  if (past) return past;
+  past = (await fetchCsv()).trim().split(/\r?\n/).slice(1).map(l => {
+    const c = l.split(',');
+    return { draw: c[0], date: c[1], nums: c.slice(2, 8).map(Number) };
+  }).filter(d => d.nums.length === 6 && d.nums.every(n => n > 0));
+  return past;
+}
+const fmt = a => a.map(n => String(n).padStart(2, '0')).join(' ');
+$('check').onclick = async () => {
+  const box = $('dup'), pick = [...hist].sort().map(Number);
+  if (pick.length !== 6) { box.innerHTML = '<p>Draw 6 numbers first.</p>'; return; }
+  box.innerHTML = '<p>Checking past draws…</p>';
+  let data;
+  try { data = await loadPast(); }
+  catch { box.innerHTML = '<p class="bad">Could not load the TOTO csv (ToTo.csv, Toto.csv or TOTO.csv). Keep it in the same folder as this page and open the site through GitHub Pages.</p>'; return; }
+  const out = [], uniq = [...new Set(pick)];
+  const repeated = uniq.filter(n => pick.filter(x => x === n).length > 1);
+  if (repeated.length) out.push(`<p class="bad">Repeated in your set: <b>${fmt(repeated)}</b></p>`);
+  if (pick.includes(0)) out.push('<p class="bad">00 is not a valid TOTO number (1 to 49).</p>');
+  const key = fmt(pick);
+  const hit = data.find(d => fmt([...d.nums].sort((a, b) => a - b)) === key);
+  const range = data[data.length - 1].date.slice(0, 4) + ' to ' + data[0].date.slice(0, 4);
+  out.push(hit
+    ? `<p class="bad">Already drawn: <b>${key}</b> won Draw ${hit.draw} on ${hit.date}.</p>`
+    : `<p class="ok">Not drawn before: <b>${key}</b> is not among the ${data.length.toLocaleString()} past draws (${range}).</p>`);
+  let best = 0, bestD = null;
+  for (const d of data) {
+    const m = d.nums.filter(n => uniq.includes(n)).length;
+    if (m > best) { best = m; bestD = d; }
+  }
+  if (bestD && !hit) out.push(`<p>Closest: ${best} of 6 matched in Draw ${bestD.draw} (${bestD.date}): <b>${fmt([...bestD.nums].sort((a, b) => a - b))}</b></p>`);
+  box.innerHTML = out.join('');
+};
 $('snd').onclick = e => {
   soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn);
   e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off';
